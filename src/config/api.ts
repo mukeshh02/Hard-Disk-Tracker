@@ -1,28 +1,34 @@
-// API Configuration
+// API Configuration for different environments
 export const API_CONFIG = {
-  // Base URL for the backend API
-  BASE_URL: process.env.REACT_APP_API_URL || 'http://localhost:5000/api',
-  
-  // Timeout for API requests (in milliseconds)
-  TIMEOUT: 10000,
-  
-  // Retry configuration
-  RETRY: {
-    attempts: 3,
-    delay: 1000,
+  // Development
+  DEVELOPMENT: {
+    BASE_URL: 'http://localhost:5000',
+    TIMEOUT: 10000,
+    RETRY: 3,
   },
-  
-  // Health check interval (in milliseconds)
-  HEALTH_CHECK_INTERVAL: 30000,
+  // Production - Update this with your actual backend URL
+  PRODUCTION: {
+    BASE_URL: 'https://your-backend-domain.com', // UPDATE THIS
+    TIMEOUT: 15000,
+    RETRY: 3,
+  },
 };
 
-// Environment-specific configurations
-export const getApiUrl = () => {
+// Get the appropriate API configuration based on environment
+export const getApiConfig = () => {
   if (process.env.NODE_ENV === 'production') {
-    return process.env.REACT_APP_API_URL || 'https://your-production-api.com/api';
+    return API_CONFIG.PRODUCTION;
   }
-  return API_CONFIG.BASE_URL;
+  return API_CONFIG.DEVELOPMENT;
 };
 
-// Export the current API URL
-export const CURRENT_API_URL = getApiUrl();
+// Get the current API URL
+export const getApiUrl = (endpoint: string = '') => {
+  const config = getApiConfig();
+  return `${config.BASE_URL}${endpoint}`;
+};
+
+// Current API configuration
+export const CURRENT_API_URL = getApiConfig().BASE_URL;
+export const API_TIMEOUT = getApiConfig().TIMEOUT;
+export const API_RETRY = getApiConfig().RETRY;
